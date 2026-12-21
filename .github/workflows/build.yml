@@ -1,0 +1,32 @@
+name: Android APK Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Extract game
+        run: |
+          mkdir game
+          unzip -o Balikcilik_Imparatorlugu_Android_Kaynak.zip -d game
+      - name: Build APK
+        working-directory: game
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Balikcilik-APK
+          path: game/app/build/outputs/apk/debug/*.apk
